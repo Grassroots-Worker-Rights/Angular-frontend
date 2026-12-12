@@ -67,104 +67,21 @@
 
       @if (activeMenu === 'tools') {
         <div class="wiki-tree">
-          <div class="wiki-category-group">
-            <a mat-list-item class="wiki-category-header" style="cursor: default;">
-              <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
-              <span matListItemTitle>Μισθός</span>
-            </a>
-            <mat-nav-list class="wiki-sub-list">
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('salary')">
-                <span matListItemTitle>Υπολογισμός Καθαρού / Μικτού Μισθού</span>
+          @for (cat of toolCategories; track cat.title) {
+            <div class="wiki-category-group">
+              <a mat-list-item class="wiki-category-header" style="cursor: default;">
+                <mat-icon matListItemIcon>{{ cat.icon }}</mat-icon>
+                <span matListItemTitle>{{ cat.title }}</span>
               </a>
-            </mat-nav-list>
-          </div>
-
-          <div class="wiki-category-group">
-            <a mat-list-item class="wiki-category-header" style="cursor: default;">
-              <mat-icon matListItemIcon>event</mat-icon>
-              <span matListItemTitle>Άδειες</span>
-            </a>
-            <mat-nav-list class="wiki-sub-list">
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('leave-days')">
-                <span matListItemTitle>Υπολογισμός ημερών αδείας</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('leave-part-time')">
-                <span matListItemTitle>Ημέρες αδείας (εκ περιτροπής)</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('leave-pay')">
-                <span matListItemTitle>Αποδοχές και επίδομα αδείας</span>
-              </a>
-            </mat-nav-list>
-          </div>
-
-          <div class="wiki-category-group">
-            <a mat-list-item class="wiki-category-header" style="cursor: default;">
-              <mat-icon matListItemIcon>work_off</mat-icon>
-              <span matListItemTitle>Αποζημιώσεις & Προσαυξήσεις</span>
-            </a>
-            <mat-nav-list class="wiki-sub-list">
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('severance')">
-                <span matListItemTitle>Αποζημίωση Απόλυσης</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('overtime')">
-                <span matListItemTitle>Ωρομίσθιο, Νυχτερινή, Υπερωρία, 6η Ημέρα</span>
-              </a>
-            </mat-nav-list>
-          </div>
-
-          <div class="wiki-category-group">
-            <a mat-list-item class="wiki-category-header" style="cursor: default;">
-              <mat-icon matListItemIcon>redeem</mat-icon>
-              <span matListItemTitle>Δώρο Πάσχα</span>
-            </a>
-            <mat-nav-list class="wiki-sub-list">
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('easter-bonus')">
-                <span matListItemTitle>Υπολογισμός Δώρου Πάσχα</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('easter-part-time')">
-                <span matListItemTitle>Δώρο Πάσχα (εκ περιτροπής)</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('easter-hourly')">
-                <span matListItemTitle>Δώρο Πάσχα σε Ωρομίσθιους</span>
-              </a>
-            </mat-nav-list>
-          </div>
-
-          <div class="wiki-category-group">
-            <a mat-list-item class="wiki-category-header" style="cursor: default;">
-              <mat-icon matListItemIcon>card_giftcard</mat-icon>
-              <span matListItemTitle>Δώρο Χριστουγέννων</span>
-            </a>
-            <mat-nav-list class="wiki-sub-list">
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('xmas-bonus')">
-                <span matListItemTitle>Υπολογισμός Δώρου Χριστουγέννων</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('xmas-part-time')">
-                <span matListItemTitle>Δώρο Χριστουγέννων (εκ περιτροπής)</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('xmas-hourly')">
-                <span matListItemTitle>Δώρο Χριστουγέννων σε Ωρομίσθιους</span>
-              </a>
-            </mat-nav-list>
-          </div>
-
-          <div class="wiki-category-group">
-            <a mat-list-item class="wiki-category-header" style="cursor: default;">
-              <mat-icon matListItemIcon>child_care</mat-icon>
-              <span matListItemTitle>Μητρότητα & Συντάξεις</span>
-            </a>
-            <mat-nav-list class="wiki-sub-list">
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('maternity')">
-                <span matListItemTitle>Μητρότητα - Μειωμένο Ωράριο</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('national-pension')">
-                <span matListItemTitle>Υπολογισμός Εθνικής Σύνταξης</span>
-              </a>
-              <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar('contributory-pension')">
-                <span matListItemTitle>Υπολογισμός Ανταποδοτικής Σύνταξης</span>
-              </a>
-            </mat-nav-list>
-          </div>
+              <mat-nav-list class="wiki-sub-list">
+                @for (tool of cat.tools; track tool.componentKey) {
+                  <a mat-list-item class="wiki-article-item" (click)="openToolFromSidebar(tool.componentKey)">
+                    <span matListItemTitle>{{ tool.name }}</span>
+                  </a>
+                }
+              </mat-nav-list>
+            </div>
+          }
         </div>
       }
 

@@ -19,6 +19,7 @@ import { WikiService, WikiCategory } from './services/wiki.service';
 import { ChatLauncherService } from './services/chat-launcher.service';
 import { SearchComponent } from './search/search.component';
 import { SITE_CONFIG, hasContactInfo } from './site-config';
+import { TOOL_CATEGORIES } from './tools/tools.data';
 
 @Component({
   selector: 'app-root',
@@ -53,6 +54,7 @@ export class App implements OnInit, OnDestroy {
 
   activeMenu: 'tools' | 'wiki' = 'tools';
   wikiCategories: WikiCategory[] = [];
+  readonly toolCategories = TOOL_CATEGORIES;
 
   readonly siteConfig = SITE_CONFIG;
   readonly hasContact = hasContactInfo();

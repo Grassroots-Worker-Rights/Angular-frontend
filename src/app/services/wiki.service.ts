@@ -26,6 +26,9 @@ export class WikiService {
   private categoriesSubject = new BehaviorSubject<WikiCategory[]>([]);
   categories$ = this.categoriesSubject.asObservable();
 
+  private readySubject = new BehaviorSubject<boolean>(false);
+  ready$ = this.readySubject.asObservable();
+
   private linkMap: Record<string, string> = {};
   private loaded = false;
 
@@ -41,10 +44,12 @@ export class WikiService {
       next: (data) => {
         this.categoriesSubject.next(data.categories);
         this.linkMap = data.linkMap;
+        this.readySubject.next(true);
       },
       error: () => {
         this.categoriesSubject.next([]);
         this.linkMap = {};
+        this.readySubject.next(true);
       },
     });
   }

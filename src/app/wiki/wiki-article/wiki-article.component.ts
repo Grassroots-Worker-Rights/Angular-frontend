@@ -2,8 +2,8 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { MarkdownModule } from 'ngx-markdown';
-import { switchMap, catchError, map, takeUntil } from 'rxjs/operators';
-import { of, Subject } from 'rxjs';
+import { switchMap, catchError, map, takeUntil, filter, take } from 'rxjs/operators';
+import { forkJoin, of, Subject } from 'rxjs';
 import { LayoutService } from '../../services/layout.service';
 import { WikiService } from '../../services/wiki.service';
 import { SeoService } from '../../services/seo.service';
@@ -59,7 +59,7 @@ export class WikiArticleComponent implements OnInit, OnDestroy {
           const url = `${environment.apiBaseUrl}/api/wiki/article/${rel}`;
           const routePath = `/wiki/${folder}/${file}`;
 
-          return this.http.get(url, { responseType: 'text' }).pipe(
+          const article$ = this.http.get(url, { responseType: 'text' }).pipe(
             map(text => ({ text, folder, file, routePath, isError: false })),
             catchError(() =>
               of({
@@ -71,6 +71,9 @@ export class WikiArticleComponent implements OnInit, OnDestroy {
               }),
             ),
           );
+          const indexReady$ = this.wikiService.ready$.pipe(filter(Boolean), take(1));
+
+          return forkJoin([article$, indexReady$]).pipe(map(([article]) => article));
         }),
       )
       .subscribe(({ text, folder, file, routePath, isError }) => {
@@ -194,14 +197,19 @@ export class WikiArticleComponent implements OnInit, OnDestroy {
     this.seoService.removeJsonLd();
   }
 
-  onDocumentClick(event: Event): void {
-    const target = event.target as HTMLElement;
-    if (target.tagName === 'A') {
-      const href = target.getAttribute('href');
-      if (href && href.startsWith('/wiki/')) {
-        event.preventDefault();
-        this.router.navigateByUrl(href);
-      }
+  onDocumentClick(event: MouseEvent): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    const anchor = target?.closest('a');
+    if (!anchor) {
+      return;
+    }
+    const href = anchor.getAttribute('href');
+    if (href && (href.startsWith('/wiki/') || href === '/tools' || href.startsWith('/tools#'))) {
+      event.preventDefault();
+      this.router.navigateByUrl(href);
     }
   }
 }

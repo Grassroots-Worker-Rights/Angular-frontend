@@ -26,6 +26,7 @@ import { NationalPensionDialogComponent } from './dialogs/national-pension-dialo
 import { ContributoryPensionDialogComponent } from './dialogs/contributory-pension-dialog/contributory-pension-dialog.component';
 import { UnemploymentDialogComponent } from './dialogs/unemployment-dialog/unemployment-dialog.component';
 import { RetirementSeveranceDialogComponent } from './dialogs/retirement-severance-dialog/retirement-severance-dialog.component';
+import { TOOL_CATEGORIES } from './tools.data';
 
 @Component({
   selector: 'app-tools',
@@ -42,60 +43,7 @@ import { RetirementSeveranceDialogComponent } from './dialogs/retirement-severan
 export class ToolsComponent implements OnInit, OnDestroy {
   private readonly seoService = inject(SeoService);
   private destroy$ = new Subject<void>();
-  toolCategories = [
-    {
-      title: 'Μισθός',
-      tools: [
-        { name: 'Υπολογισμός Καθαρού / Μικτού Μισθού', icon: 'account_balance_wallet', componentKey: 'salary' },
-      ],
-    },
-    {
-      title: 'Άδειες',
-      tools: [
-        { name: 'Υπολογισμός ημερών αδείας', icon: 'event', componentKey: 'leave-days' },
-        { name: 'Ημέρες αδείας (εκ περιτροπής)', icon: 'event_repeat', componentKey: 'leave-part-time' },
-        { name: 'Αποδοχές και επίδομα αδείας', icon: 'payments', componentKey: 'leave-pay' },
-      ],
-    },
-    {
-      title: 'Αποζημιώσεις & Προσαυξήσεις',
-      tools: [
-        { name: 'Αποζημίωση Απόλυσης', icon: 'work_off', componentKey: 'severance' },
-        { name: 'Ωρομίσθιο, Νυχτερινή, Υπερωρία, 6η Ημέρα', icon: 'schedule', componentKey: 'overtime' },
-      ],
-    },
-    {
-      title: 'Δώρο Πάσχα',
-      tools: [
-        { name: 'Υπολογισμός Δώρου Πάσχα', icon: 'redeem', componentKey: 'easter-bonus' },
-        { name: 'Δώρο Πάσχα (εκ περιτροπής)', icon: 'redeem', componentKey: 'easter-part-time' },
-        { name: 'Δώρο Πάσχα σε Ωρομίσθιους', icon: 'redeem', componentKey: 'easter-hourly' },
-      ],
-    },
-    {
-      title: 'Δώρο Χριστουγέννων',
-      tools: [
-        { name: 'Υπολογισμός Δώρου Χριστουγέννων', icon: 'card_giftcard', componentKey: 'xmas-bonus' },
-        { name: 'Δώρο Χριστουγέννων (εκ περιτροπής)', icon: 'card_giftcard', componentKey: 'xmas-part-time' },
-        { name: 'Δώρο Χριστουγέννων σε Ωρομίσθιους', icon: 'card_giftcard', componentKey: 'xmas-hourly' },
-      ],
-    },
-    {
-      title: 'Μητρότητα & Συντάξεις',
-      tools: [
-        { name: 'Μητρότητα - Μειωμένο Ωράριο', icon: 'child_care', componentKey: 'maternity' },
-        { name: 'Υπολογισμός Εθνικής Σύνταξης', icon: 'account_balance', componentKey: 'national-pension' },
-        { name: 'Υπολογισμός Ανταποδοτικής Σύνταξης', icon: 'timeline', componentKey: 'contributory-pension' },
-        { name: 'Αποζημίωση Συνταξιοδότησης', icon: 'elderly', componentKey: 'retirement-severance' },
-      ],
-    },
-    {
-      title: 'Ανεργία',
-      tools: [
-        { name: 'Υπολογισμός Επιδόματος Ανεργίας', icon: 'work_history', componentKey: 'unemployment' },
-      ],
-    },
-  ];
+  readonly toolCategories = TOOL_CATEGORIES;
 
   constructor(
     private layoutService: LayoutService,
