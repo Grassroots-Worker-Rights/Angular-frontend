@@ -108,9 +108,9 @@ export class NationalPensionDialogComponent implements OnInit, OnDestroy {
 
   private triggerCalculation(): void {
     const vals = this.form.value;
-    const years = parseFloat(vals.yearsOfInsurance) || 0;
-    const residence = parseFloat(vals.residenceYears) || 0;
-    const age = parseFloat(vals.age) || 0;
+    const years = parseInt(vals.yearsOfInsurance, 10) || 0;
+    const residence = parseInt(vals.residenceYears, 10) || 0;
+    const age = parseInt(vals.age, 10) || 0;
 
     if (years < 15 || residence < 15 || age < 62) {
       this.results = null;

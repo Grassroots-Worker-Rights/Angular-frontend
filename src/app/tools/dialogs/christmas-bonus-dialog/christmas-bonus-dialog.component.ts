@@ -9,10 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalculatorService } from '../../../services/calculator.service';
 import { inclusiveDays } from '../../../services/date-utils';
+import { provideGreekDateAdapter } from '../../../services/greek-date-adapter';
 
 interface ChristmasBonusResults {
   calendarDays: number;
@@ -37,10 +37,7 @@ interface ChristmasBonusResults {
     CurrencyPipe,
     TranslateModule,
   ],
-  providers: [
-    provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'el-GR' },
-  ],
+  providers: [provideGreekDateAdapter()],
   templateUrl: './christmas-bonus-dialog.component.html',
   styleUrl: './christmas-bonus-dialog.component.scss',
 })
@@ -88,12 +85,10 @@ export class ChristmasBonusDialogComponent implements OnInit, OnDestroy {
     if (amount <= 0 || !start || !end || start > end) { this.results = null; return; }
 
     const calendarDays = inclusiveDays(start, end);
-    // Christmas full-bonus threshold: 245 calendar days of the period
-    const isFullBonus = calendarDays >= 245;
 
     const call$ = isSalary
       ? this.calc.xmasBonus({ monthlySalary: amount, workedDays: calendarDays })
-      : this.calc.xmasPartTime({ dailyWage: amount, workedDays: calendarDays });
+      : this.calc.xmasDaily({ dailyWage: amount, workedDays: calendarDays });
 
     call$.pipe(takeUntil(this.destroy$)).subscribe(r => {
       this.results = {
@@ -101,7 +96,7 @@ export class ChristmasBonusDialogComponent implements OnInit, OnDestroy {
         baseBonus: r.base,
         increment: r.amount - r.base,
         finalBonus: r.amount,
-        isFullBonus,
+        isFullBonus: r.units >= 25,
       };
     });
   }

@@ -40,7 +40,7 @@ export class RetirementSeveranceDialogComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       completedYears: [10, [Validators.required, Validators.min(0)]],
       supplementaryInsured: [true],
-      monthlySalary: [830, [Validators.required, Validators.min(1)]],
+      monthlySalary: [920, [Validators.required, Validators.min(1)]],
     });
   }
 

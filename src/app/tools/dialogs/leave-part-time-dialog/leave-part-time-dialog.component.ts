@@ -76,9 +76,11 @@ export class LeavePartTimeDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Determine base leave entitlement based on years of service
+    // Determine base leave entitlement based on years of service (ΑΝ 539/1945 + ΕΓΣΣΕ)
     let baseLeave = 0;
-    if (years >= 12) {
+    if (years >= 25) {
+      baseLeave = is6day ? 31 : 26;
+    } else if (years >= 12) {
       baseLeave = is6day ? 30 : 25;
     } else if (years >= 2) {
       baseLeave = is6day ? 26 : 22;
@@ -91,10 +93,10 @@ export class LeavePartTimeDialogComponent implements OnInit, OnDestroy {
     // Law: (Days Worked / 25) * (Base Leave / 12)
     const exactLeave = (daysWorked / 25) * (baseLeave / 12);
 
-    // Law rounding: fraction > 0.5 rounds up, <= 0.5 rounds down
+    // Law rounding: fraction > 0.5 rounds up, <= 0.5 rounds down; never exceeds full-time entitlement
     const integerPart = Math.floor(exactLeave);
     const fraction = exactLeave - integerPart;
-    const finalDays = fraction > 0.5 ? integerPart + 1 : integerPart;
+    const finalDays = Math.min(baseLeave, fraction > 0.5 ? integerPart + 1 : integerPart);
 
     this.results = {
       baseLeave,

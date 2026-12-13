@@ -8,10 +8,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalculatorService } from '../../../services/calculator.service';
 import { inclusiveDays } from '../../../services/date-utils';
+import { provideGreekDateAdapter } from '../../../services/greek-date-adapter';
 
 interface ChristmasHourlyResults {
   averageWage: number;
@@ -36,10 +36,7 @@ interface ChristmasHourlyResults {
     CurrencyPipe,
     TranslateModule,
   ],
-  providers: [
-    provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'el-GR' },
-  ],
+  providers: [provideGreekDateAdapter()],
   templateUrl: './christmas-hourly-dialog.component.html',
   styleUrl: './christmas-hourly-dialog.component.scss',
 })
@@ -57,8 +54,8 @@ export class ChristmasHourlyDialogComponent implements OnInit, OnDestroy {
     this.maxDate = new Date(currentYear, 11, 31); // Dec 31
 
     this.form = this.fb.group({
-      totalEarnings: [1500, [Validators.required, Validators.min(1)]],
-      daysWorked: [80, [Validators.required, Validators.min(1)]],
+      totalEarnings: [4000, [Validators.required, Validators.min(1)]],
+      daysWorked: [170, [Validators.required, Validators.min(1)]],
       startDate: [this.minDate, Validators.required],
       endDate: [this.maxDate, Validators.required],
     });
@@ -90,6 +87,10 @@ export class ChristmasHourlyDialogComponent implements OnInit, OnDestroy {
     }
 
     const calendarDays = inclusiveDays(start, end);
+    if (daysWorked > calendarDays) {
+      this.results = null;
+      return;
+    }
     // averageWage is purely for display; derive client-side (no legal formula involved)
     const averageWage = totalEarnings / daysWorked;
 

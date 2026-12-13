@@ -10,10 +10,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalculatorService } from '../../../services/calculator.service';
 import { inclusiveDays } from '../../../services/date-utils';
+import { provideGreekDateAdapter } from '../../../services/greek-date-adapter';
 
 interface EasterBonusResults {
   calendarDays: number;
@@ -39,10 +39,7 @@ interface EasterBonusResults {
     CurrencyPipe,
     TranslateModule,
   ],
-  providers: [
-    provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'el-GR' },
-  ],
+  providers: [provideGreekDateAdapter()],
   templateUrl: './easter-bonus-dialog.component.html',
   styleUrl: './easter-bonus-dialog.component.scss',
 })
@@ -90,13 +87,10 @@ export class EasterBonusDialogComponent implements OnInit, OnDestroy {
     if (amount <= 0 || !start || !end || start > end) { this.results = null; return; }
 
     const calendarDays = inclusiveDays(start, end);
-    const maxPossibleDays = inclusiveDays(this.minDate, this.maxDate);
-    // Easter full-bonus threshold: 120 calendar days of the period
-    const isFullBonus = calendarDays >= 120;
 
     const call$ = isSalary
-      ? this.calc.easterBonus({ monthlySalary: amount, workedDays: calendarDays })
-      : this.calc.easterPartTime({ dailyWage: amount, workedDays: calendarDays });
+      ? this.calc.easterBonus({ monthlySalary: amount, workedDays: calendarDays, year: start.getFullYear() })
+      : this.calc.easterDaily({ dailyWage: amount, workedDays: calendarDays });
 
     call$.pipe(takeUntil(this.destroy$)).subscribe(r => {
       this.results = {
@@ -104,7 +98,7 @@ export class EasterBonusDialogComponent implements OnInit, OnDestroy {
         baseBonus: r.base,
         increment: r.amount - r.base,
         finalBonus: r.amount,
-        isFullBonus,
+        isFullBonus: r.units >= 15,
       };
     });
   }

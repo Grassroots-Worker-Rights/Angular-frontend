@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
-import { debounceTime, switchMap, takeUntil } from 'rxjs/operators';
+import { debounceTime, map, switchMap, takeUntil } from 'rxjs/operators';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -60,7 +60,7 @@ export class GrossToNetDialogComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.form = this.fb.group({
       calculationMode: ['grossToNet'],
-      salaryInput: [880, Validators.required],
+      salaryInput: [920, Validators.required],
       children: [0, Validators.required],
       age: [40],
       use14months: [true],
@@ -118,25 +118,13 @@ export class GrossToNetDialogComponent implements OnInit, OnDestroy {
           switchMap(grossResult =>
             this.calc.grossToNet({ gross: grossResult.gross, children, months, disability, age })
               .pipe(
-                // carry grossResult along for monthlyGross
+                map(r => ({ gross: grossResult.gross, r })),
                 takeUntil(this.destroy$),
               )
           ),
           takeUntil(this.destroy$),
         )
-        .subscribe(r => {
-          // grossToNet response gives us net back; we need gross from it indirectly.
-          // Derive gross: netMonthly + efkaEmployee + incomeTaxMonthly
-          const derivedGross = r.netMonthly + r.efkaEmployee + r.incomeTaxMonthly;
-          this.results = {
-            monthlyGross: derivedGross,
-            monthlyNet: r.netMonthly,
-            efkaEmployee: r.efkaEmployee,
-            monthlyTax: r.incomeTaxMonthly,
-            efkaEmployer: r.efkaEmployer,
-            totalEmployerCost: r.employerCost,
-          };
-        });
+        .subscribe(({ gross, r }) => this.mapGrossToNetResult(gross, r));
     }
   }
 

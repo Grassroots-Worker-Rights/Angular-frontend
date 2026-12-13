@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Injectable } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
@@ -9,43 +9,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { NativeDateAdapter, DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalculatorService } from '../../../services/calculator.service';
 import { wholeMonthsBetween } from '../../../services/date-utils';
-
-@Injectable()
-class CustomDateAdapter extends NativeDateAdapter {
-  override parse(value: any): Date | null {
-    if (typeof value === 'string' && value.indexOf('/') > -1) {
-      const str = value.split('/');
-      const day = Number(str[0]);
-      const month = Number(str[1]) - 1;
-      const year = Number(str[2]);
-      if (year > 0 && month >= 0 && month <= 11 && day >= 1 && day <= 31) {
-        return new Date(year, month, day);
-      }
-    }
-    return super.parse(value);
-  }
-
-  override format(date: Date, displayFormat: Object): string {
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  }
-}
-
-const GREEK_DATE_FORMATS = {
-  parse: { dateInput: 'DD/MM/YYYY' },
-  display: {
-    dateInput: 'DD/MM/YYYY',
-    monthYearLabel: 'MMM YYYY',
-    dateA11yLabel: 'LL',
-    monthYearA11yLabel: 'MMMM YYYY',
-  },
-};
+import { provideGreekDateAdapter } from '../../../services/greek-date-adapter';
 
 interface LeaveResults {
   days: number;
@@ -67,18 +34,14 @@ interface LeaveResults {
     MatDatepickerModule,
     TranslateModule,
   ],
-  providers: [
-    { provide: DateAdapter, useClass: CustomDateAdapter, deps: [MAT_DATE_LOCALE] },
-    { provide: MAT_DATE_FORMATS, useValue: GREEK_DATE_FORMATS },
-    { provide: MAT_DATE_LOCALE, useValue: 'el-GR' },
-  ],
+  providers: [provideGreekDateAdapter()],
   templateUrl: './leave-days-dialog.component.html',
   styleUrl: './leave-days-dialog.component.scss',
 })
 export class LeaveDaysDialogComponent implements OnInit, OnDestroy {
   form!: FormGroup;
   results: LeaveResults | null = null;
-  today = new Date();
+  today = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
 
   private destroy$ = new Subject<void>();
 
@@ -87,7 +50,7 @@ export class LeaveDaysDialogComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.form = this.fb.group({
       workweek: [5, Validators.required],
-      hireDate: [new Date(), Validators.required],
+      hireDate: [this.today, Validators.required],
       totalYears: [0, [Validators.required, Validators.min(0)]],
     });
 
@@ -118,8 +81,10 @@ export class LeaveDaysDialogComponent implements OnInit, OnDestroy {
     const vals = this.form.value;
     if (!vals.hireDate) { this.results = null; return; }
 
-    const hire = new Date(vals.hireDate);
-    const now = new Date(new Date().toISOString().slice(0, 10));
+    const rawHire = new Date(vals.hireDate);
+    const hire = new Date(rawHire.getFullYear(), rawHire.getMonth(), rawHire.getDate());
+    const nowRaw = new Date();
+    const now = new Date(nowRaw.getFullYear(), nowRaw.getMonth(), nowRaw.getDate());
 
     if (hire > now) {
       this.results = { days: 0, detail: 'Η ημερομηνία πρόσληψης είναι στο μέλλον.', tenureDisplay: '' };
@@ -135,7 +100,7 @@ export class LeaveDaysDialogComponent implements OnInit, OnDestroy {
       .subscribe(r => {
         this.results = {
           days: r.days,
-          detail: `Βάσει ${tenureMonths} μήνων απασχόλησης.`,
+          detail: `Βάσει ${tenureMonths} μηνών απασχόλησης.`,
           tenureDisplay: this.tenureLabel(tenureMonths),
         };
       });

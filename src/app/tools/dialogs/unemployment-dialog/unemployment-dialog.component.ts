@@ -36,7 +36,7 @@ export class UnemploymentDialogComponent implements OnInit, OnDestroy {
 
   constructor(private fb: FormBuilder, private calc: CalculatorService) {
     this.form = this.fb.group({
-      avgMonthlySalary: [830, [Validators.required, Validators.min(1)]],
+      avgMonthlySalary: [920, [Validators.required, Validators.min(1)]],
       insuredDays: [200, [Validators.required, Validators.min(0)]],
       dependents: [0, [Validators.required, Validators.min(0)]],
     });

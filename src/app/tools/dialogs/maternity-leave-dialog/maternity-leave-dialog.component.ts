@@ -9,10 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalculatorService } from '../../../services/calculator.service';
 import { toISODate } from '../../../services/date-utils';
+import { provideGreekDateAdapter } from '../../../services/greek-date-adapter';
 
 interface MaternityResults {
   endDate: Date;
@@ -37,10 +37,7 @@ interface MaternityResults {
     MatDatepickerModule,
     TranslateModule,
   ],
-  providers: [
-    provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'el-GR' },
-  ],
+  providers: [provideGreekDateAdapter()],
   templateUrl: './maternity-leave-dialog.component.html',
   styleUrl: './maternity-leave-dialog.component.scss',
 })
@@ -54,7 +51,7 @@ export class MaternityLeaveDialogComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       startDate: [new Date(), Validators.required],
       workweek: [5, Validators.required],
-      annualLeaveDays: [20, [Validators.required, Validators.min(20), Validators.max(30)]],
+      annualLeaveDays: [20, [Validators.required, Validators.min(20), Validators.max(31)]],
     });
   }
 
@@ -86,13 +83,16 @@ export class MaternityLeaveDialogComponent implements OnInit, OnDestroy {
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe(r => {
-        const endDate = new Date(r.windowEnd);
-        // expectedLeaveDays = annualLeave * 2.5 years — derive for template display
-        const expectedLeaveDays = annualLeaveDays * 2.5;
+        const [y, m, d] = r.windowEnd.split('-').map(Number);
+        const endDate = new Date(y, m - 1, d);
+        // Backend returns net workingDays (after deducting round(annualLeaveDays * 2.5)).
+        // Show gross working days before deduction so gross - leave = totalHoursOwed visually.
+        const expectedLeaveDays = Math.round(annualLeaveDays * 2.5);
+        const grossWorkingDays = r.workingDays + expectedLeaveDays;
 
         this.results = {
           endDate,
-          workingDaysCount: r.workingDays,
+          workingDaysCount: grossWorkingDays,
           expectedLeaveDays,
           totalHoursOwed: r.hoursOwed.toFixed(1),
           continuousDays: r.continuousDays.toFixed(1),

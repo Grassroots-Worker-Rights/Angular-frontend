@@ -4,20 +4,20 @@
   <form [formGroup]="form" class="tool-form">
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>{{ 'TOOLS.NATIONAL_PENSION_DIALOG.INSURANCE_YEARS_LABEL' | translate }}</mat-label>
-      <input matInput type="number" formControlName="yearsOfInsurance" min="15" max="50" step="0.5">
+      <input matInput type="number" formControlName="yearsOfInsurance" min="15" max="50" step="1">
       <mat-hint>{{ 'TOOLS.NATIONAL_PENSION_DIALOG.INSURANCE_YEARS_HINT' | translate }}</mat-hint>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width mt-2">
       <mat-label>{{ 'TOOLS.NATIONAL_PENSION_DIALOG.RESIDENCE_YEARS_LABEL' | translate }}</mat-label>
-      <input matInput type="number" formControlName="residenceYears" min="15" max="40">
+      <input matInput type="number" formControlName="residenceYears" min="15" max="40" step="1">
       <mat-hint>{{ 'TOOLS.NATIONAL_PENSION_DIALOG.RESIDENCE_YEARS_HINT' | translate }}</mat-hint>
     </mat-form-field>
 
     <div class="row-fields mt-2">
       <mat-form-field appearance="outline" class="half-width">
         <mat-label>{{ 'TOOLS.NATIONAL_PENSION_DIALOG.AGE_LABEL' | translate }}</mat-label>
-        <input matInput type="number" formControlName="age" min="62" max="70" step="0.5">
+        <input matInput type="number" formControlName="age" min="62" max="70" step="1">
       </mat-form-field>
     </div>
   </form>

@@ -50,7 +50,7 @@ export class LeavePayDialogComponent implements OnInit, OnDestroy {
       employeeType: ['salary', Validators.required],
       workweek: [5, Validators.required],
       amount: [920, [Validators.required, Validators.min(1)]],
-      leaveDays: [5, [Validators.required, Validators.min(1), Validators.max(30)]],
+      leaveDays: [5, [Validators.required, Validators.min(1), Validators.max(31)]],
     });
   }
 

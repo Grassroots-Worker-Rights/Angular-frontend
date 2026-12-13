@@ -71,14 +71,17 @@ export class CalculatorService {
   overtime(b: { monthlySalary: number; hourlyWage: number; hours: number; type: OvertimeType; sunday: boolean; night: boolean; sixDay: boolean }) {
     return this.post<OvertimeResult>('overtime', b);
   }
-  overtimeRates(b: { monthlySalary: number; hourlyWage: number; legalMonthlySalary: number; sixDay: boolean }) {
+  overtimeRates(b: { monthlySalary: number; hourlyWage: number; legalMonthlySalary: number; sixDay: boolean; weeklyHours?: number }) {
     return this.post<OvertimeRatesResult>('overtime-rates', b);
   }
   nightWork(b: { monthlySalary: number; hourlyWage: number; hours: number; sundayOrHoliday: boolean; sixDay: boolean }) {
     return this.post<NightWorkResult>('nightwork', b);
   }
-  easterBonus(b: { monthlySalary: number; workedDays: number }) {
+  easterBonus(b: { monthlySalary: number; workedDays: number; year?: number }) {
     return this.post<BonusResult>('easter-bonus', b);
+  }
+  easterDaily(b: { dailyWage: number; workedDays: number }) {
+    return this.post<BonusResult>('easter-daily', b);
   }
   easterPartTime(b: { dailyWage: number; workedDays: number }) {
     return this.post<BonusResult>('easter-part-time', b);
@@ -88,6 +91,9 @@ export class CalculatorService {
   }
   xmasBonus(b: { monthlySalary: number; workedDays: number }) {
     return this.post<BonusResult>('xmas-bonus', b);
+  }
+  xmasDaily(b: { dailyWage: number; workedDays: number }) {
+    return this.post<BonusResult>('xmas-daily', b);
   }
   xmasPartTime(b: { dailyWage: number; workedDays: number }) {
     return this.post<BonusResult>('xmas-part-time', b);

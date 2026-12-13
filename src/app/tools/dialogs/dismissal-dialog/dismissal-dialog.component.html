@@ -52,7 +52,11 @@
           <span>{{ 'TOOLS.DISMISSAL_DIALOG.REQUIRED_WARNING' | translate }}</span>
           <span>{{ results.requiredWarning }} {{ 'GENERAL.MONTHS' | translate }}</span>
         </div>
-        @if (results.warningIsValid) {
+        @if (results.monthsComp === 0) {
+          <div class="breakdown-row info-row">
+            <span>{{ 'TOOLS.DISMISSAL_DIALOG.NO_SEVERANCE_UNDER_1_YEAR' | translate }}</span>
+          </div>
+        } @else if (results.warningIsValid) {
           <div class="breakdown-row info-row success-row">
             <span>{{ 'TOOLS.DISMISSAL_DIALOG.WARNING_VALID' | translate }}</span>
           </div>

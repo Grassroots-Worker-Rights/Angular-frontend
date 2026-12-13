@@ -13,11 +13,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalculatorService } from '../../../services/calculator.service';
 
-// NOTE: The backend computes the legal hourly rate as salary × 0.006 (ωρομίσθιο), which does NOT depend
-// on the contractual hoursPerWeek. The hoursPerWeek form field is therefore not forwarded to the API.
-// It remains in the form (and template) for display continuity but is unused by the calculation.
-// Flag for future UX cleanup: consider hiding/removing hoursPerWeek or adding an explanatory hint.
-
 interface OvertimeResults {
   hourlyRate: number;
   overworkRate: number;
@@ -61,12 +56,32 @@ export class OvertimeDialogComponent implements OnInit, OnDestroy {
       grossAmount: [1200, [Validators.required, Validators.min(1)]],
       hoursPerWeek: [40, [Validators.required, Validators.min(1), Validators.max(40)]],
       isBasicSalary: [false],
-      legalBaseAmount: [830, [Validators.required, Validators.min(1)]],
+      legalBaseAmount: [920, [Validators.required, Validators.min(1)]],
     });
   }
 
   ngOnInit(): void {
     this.triggerCalculation();
+
+    // Sync sensible default amounts when switching between salary and daily wage
+    this.form.get('employeeType')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(type => {
+        const gross = parseFloat(this.form.get('grossAmount')?.value) || 0;
+        const legal = parseFloat(this.form.get('legalBaseAmount')?.value) || 0;
+        if (type === 'wage' && gross === 1200) {
+          this.form.get('grossAmount')?.setValue(48, { emitEvent: false });
+        } else if (type === 'salary' && gross === 48) {
+          this.form.get('grossAmount')?.setValue(1200, { emitEvent: false });
+        }
+        if (!this.form.get('isBasicSalary')?.value) {
+          if (type === 'wage' && legal === 920) {
+            this.form.get('legalBaseAmount')?.setValue(41.09, { emitEvent: false });
+          } else if (type === 'salary' && legal === 41.09) {
+            this.form.get('legalBaseAmount')?.setValue(920, { emitEvent: false });
+          }
+        }
+      });
 
     // Toggle legalBaseAmount field based on checkbox
     this.form.get('isBasicSalary')?.valueChanges
@@ -103,21 +118,24 @@ export class OvertimeDialogComponent implements OnInit, OnDestroy {
     const vals = this.form.getRawValue();
     const grossAmount = parseFloat(vals.grossAmount) || 0;
     const legalBaseAmount = parseFloat(vals.legalBaseAmount) || grossAmount;
+    const weeklyHours = parseFloat(vals.hoursPerWeek) || 40;
     const isSalary = vals.employeeType === 'salary';
 
-    if (grossAmount <= 0) { this.results = null; return; }
+    if (grossAmount <= 0 || weeklyHours <= 0) { this.results = null; return; }
 
-    // For daily-wage employees convert to a monthly equivalent (×22) before calling the API
-    const monthlySalary = isSalary ? grossAmount : grossAmount * 22;
+    // Legal hourly wage: salary / 25 × (6 / weeklyHours) = dailyWage × (6 / weeklyHours).
+    // Converting daily wage via ×25 yields the exact legal hourly rate (at 40h: ×25 × 0.006 = ×0.15 = ×6/40).
+    const monthlySalary = isSalary ? grossAmount : grossAmount * 25;
     const legalMonthlySalary = vals.isBasicSalary
       ? monthlySalary
-      : (isSalary ? legalBaseAmount : legalBaseAmount * 22);
+      : (isSalary ? legalBaseAmount : legalBaseAmount * 25);
 
     this.calc.overtimeRates({
       monthlySalary,
       hourlyWage: 0,
       legalMonthlySalary,
       sixDay: false,
+      weeklyHours,
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe(r => {

@@ -53,7 +53,7 @@ export class ContributoryPensionDialogComponent implements OnInit, OnDestroy {
   private triggerCalculation(): void {
     const vals = this.form.value;
     const earnings = parseFloat(vals.pensionableEarnings) || 0;
-    const totalYears = parseFloat(vals.yearsOfInsurance) || 0;
+    const totalYears = parseInt(vals.yearsOfInsurance, 10) || 0;
 
     if (earnings <= 0 || totalYears < 15) {
       this.results = null;

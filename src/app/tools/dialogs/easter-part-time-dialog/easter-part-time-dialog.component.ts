@@ -44,14 +44,25 @@ export class EasterPartTimeDialogComponent implements OnInit, OnDestroy {
 
   constructor(private fb: FormBuilder, private calc: CalculatorService) {
     this.form = this.fb.group({
-      employeeType: ['salary', Validators.required],
-      amount: [600, [Validators.required, Validators.min(1)]],
+      employeeType: ['wage', Validators.required],
+      amount: [45, [Validators.required, Validators.min(1)]],
       daysWorked: [40, [Validators.required, Validators.min(1), Validators.max(120)]],
     });
   }
 
   ngOnInit(): void {
     this.triggerCalculation();
+
+    this.form.get('employeeType')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(type => {
+        const current = parseFloat(this.form.get('amount')?.value) || 0;
+        if (type === 'salary' && current === 45) {
+          this.form.get('amount')?.setValue(1125, { emitEvent: false });
+        } else if (type === 'wage' && current === 1125) {
+          this.form.get('amount')?.setValue(45, { emitEvent: false });
+        }
+      });
 
     this.form.valueChanges
       .pipe(debounceTime(300), takeUntil(this.destroy$))
