@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Subject } from 'rxjs';
-import { debounceTime, takeUntil } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
+import { catchError, debounceTime, switchMap, takeUntil } from 'rxjs/operators';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -48,6 +48,7 @@ export class ChristmasBonusDialogComponent implements OnInit, OnDestroy {
   maxDate: Date;
 
   private destroy$ = new Subject<void>();
+  private calculate$ = new Subject<void>();
 
   constructor(private fb: FormBuilder, private calc: CalculatorService) {
     const currentYear = new Date().getFullYear();
@@ -63,41 +64,57 @@ export class ChristmasBonusDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.triggerCalculation();
+    this.calculate$
+      .pipe(
+        switchMap(() => {
+          const vals = this.form.value;
+          const amount = parseFloat(vals.amount) || 0;
+          const isSalary = vals.employeeType === 'salary';
+          const start = vals.startDate ? new Date(vals.startDate) : null;
+          const end = vals.endDate ? new Date(vals.endDate) : null;
+
+          if (
+            amount <= 0 ||
+            !start ||
+            !end ||
+            isNaN(start.getTime()) ||
+            isNaN(end.getTime()) ||
+            start > end
+          ) {
+            return of(null);
+          }
+
+          const calendarDays = inclusiveDays(start, end);
+          const call$ = isSalary
+            ? this.calc.xmasBonus({ monthlySalary: amount, workedDays: calendarDays, year: start.getFullYear() })
+            : this.calc.xmasDaily({ dailyWage: amount, workedDays: calendarDays });
+
+          return call$.pipe(
+            switchMap(r => of({
+              calendarDays,
+              baseBonus: r.base,
+              increment: r.amount - r.base,
+              finalBonus: r.amount,
+              isFullBonus: r.units >= 25,
+            })),
+            catchError(() => of(null)),
+          );
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe(res => {
+        this.results = res;
+      });
+
+    this.calculate$.next();
 
     this.form.valueChanges
       .pipe(debounceTime(300), takeUntil(this.destroy$))
-      .subscribe(() => this.triggerCalculation());
+      .subscribe(() => this.calculate$.next());
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  private triggerCalculation(): void {
-    const vals = this.form.value;
-    const amount = parseFloat(vals.amount) || 0;
-    const isSalary = vals.employeeType === 'salary';
-    const start = vals.startDate ? new Date(vals.startDate) : null;
-    const end = vals.endDate ? new Date(vals.endDate) : null;
-
-    if (amount <= 0 || !start || !end || start > end) { this.results = null; return; }
-
-    const calendarDays = inclusiveDays(start, end);
-
-    const call$ = isSalary
-      ? this.calc.xmasBonus({ monthlySalary: amount, workedDays: calendarDays })
-      : this.calc.xmasDaily({ dailyWage: amount, workedDays: calendarDays });
-
-    call$.pipe(takeUntil(this.destroy$)).subscribe(r => {
-      this.results = {
-        calendarDays,
-        baseBonus: r.base,
-        increment: r.amount - r.base,
-        finalBonus: r.amount,
-        isFullBonus: r.units >= 25,
-      };
-    });
   }
 }

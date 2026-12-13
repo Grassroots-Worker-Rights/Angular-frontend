@@ -89,7 +89,7 @@ export class CalculatorService {
   easterHourly(b: { totalEarnings: number; actualDaysWorked: number; calendarDays: number }) {
     return this.post<BonusResult>('easter-hourly', b);
   }
-  xmasBonus(b: { monthlySalary: number; workedDays: number }) {
+  xmasBonus(b: { monthlySalary: number; workedDays: number; year?: number }) {
     return this.post<BonusResult>('xmas-bonus', b);
   }
   xmasDaily(b: { dailyWage: number; workedDays: number }) {
